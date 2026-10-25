@@ -33,10 +33,20 @@ swift tools/medical-card/sign.swift --min-major 2 --seq 3 --key backup
 | `--seq N` | A number above the `seq` in the current file. The script refuses anything else. |
 | `--key primary\|backup` | The signing key. Default `primary`. |
 | `--output PATH` | Write to another path. Default `apps/medical-card/requirements.json`. |
+| `--confirm` | Allow a `--min-major` more than 1 above the current one. |
+
+The script prints the `minMajor` and `seq` of the current file. It refuses a `--min-major` more
+than 1 above the current one unless you add `--confirm`. Without a current file, the current value
+is 1. The app never lowers `minMajor`, so a wrong value locks old versions out for good.
 
 The script reads the private key with `security find-generic-password -w`, signs the exact payload
 bytes and writes `{"payload": <base64>, "signature": <base64>}`. The payload is
 `{"format":1,"app":"medical-card","minMajor":N,"seq":N,"issuedAt":"<ISO 8601 UTC>"}`.
+
+## Each release
+
+With each app release, set `UpdateGateConfig.minimumAcceptedSeq` in the app to the `seq` of the
+current file. A fresh install then rejects any older file that someone replays.
 
 ## 90 day re-sign rule
 
